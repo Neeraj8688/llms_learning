@@ -1,0 +1,7 @@
+openai
+fastapi
+numpy
+pandas
+pydantic
+python-dotenv
+google-genai
