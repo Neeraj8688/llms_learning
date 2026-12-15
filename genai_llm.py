@@ -1,6 +1,7 @@
 ##import require libraries
 from google import genai 
 from google.genai import types
+from google.genai import errors
 from dotenv import load_dotenv
 from pydantic import BaseModel
 import os
@@ -175,3 +176,112 @@ response = client.models.generate_content(
 
 print(response.text)
 """
+"""----function calling----"""
+
+# # Define the tool
+# weather_tool = {
+#     "type": "function",
+#     "name": "get_weather",
+#     "description": "Get the current weather for a given location",
+#     "parameters": {
+#         "type": "object",
+#         "properties": {
+#             "location": {
+#                 "type": "string",
+#                 "description": "The location to get the weather for"
+#             }
+#         },
+#         "required": ["location"],
+#         "additionalProperties": False
+#     }
+# }
+
+
+# # Actual Python function
+# def get_weather(location: str):
+#     return {
+#         "location": location,
+#         "temperature": "25°C",
+#         "condition": "Sunny"
+#     }
+
+
+# # Step 1: Send the user query
+# response = client.interactions.create(
+#     model=models,
+#     input="What is the weather in Delhi?",
+#     tools=[weather_tool]
+# )
+
+
+# # Step 2: Collect function results
+# function_results = []
+
+# for step in response.steps:
+
+#     if step.type == "function_call":
+#         print("Function called:", step.name)
+#         print("Arguments:", step.arguments)
+
+#         # Execute the requested Python function
+#         if step.name == "get_weather":
+#             result = get_weather(**step.arguments)
+
+#             function_results.append({
+#                 "type": "function_result",
+#                 "call_id": step.id,
+#                 "name": step.name,
+#                 "result": result
+#             })
+
+
+# # Step 3: Send results back to Gemini
+# if function_results:
+
+#     follow_up = client.interactions.create(
+#         model=models,
+#         previous_interaction_id=response.id,
+#         input=function_results,
+#         tools=[weather_tool]
+#     )
+
+#     # Step 4: Print Gemini's final response
+#     print("Final Answer:")
+#     print(follow_up.output_text)
+
+# else:
+#     print(response.output_text)
+
+
+"""----error handling----"""
+# try:
+
+#     response = client.interactions.create(
+#         model="gemini-3.8-flash",
+#         input="Explain Python"
+#     )
+
+#     print(response.output_text)
+
+# except errors.APIError as e:
+
+#     print("Gemini API error:", e)
+
+# except Exception as e:
+
+#     print("Unexpected error:", e)
+
+"""----aynchronous requests----"""
+import asyncio
+
+async def ask_gemini():
+
+    response = await client.aio.models.generate_content(
+        model="gemini-3.8-flash",
+        contents="Explain asynchronous programming"
+    )
+
+    print(response.text)
+
+
+asyncio.run(ask_gemini())
